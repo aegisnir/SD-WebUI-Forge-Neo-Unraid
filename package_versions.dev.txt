@@ -364,7 +364,7 @@ pyparsing==3.3.4
 python-dateutil==4.0.0
 python-multipart==0.0.37
 pytz==2026.6
-regex==2026.12.23
+regex==2026.12.25
 reportlab==5.2.0
 requests==2.34.2
 rich==14.3.4
@@ -397,7 +397,7 @@ trampoline==0.1.2
 transformers==4.57.6
 triton==3.8.0
 truststore==0.10.5
-typer==0.29.5
+typer==0.30.1
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
