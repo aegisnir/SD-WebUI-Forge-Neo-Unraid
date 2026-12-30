@@ -260,7 +260,7 @@ aiofiles==23.2.1
 annotated-doc==0.0.7
 annotated-types==0.9.0
 antlr4-python3-runtime==4.9.3
-anyio==4.16.0
+anyio==4.17.0
 audioop-lts==0.2.2
 av==17.1.0
 certifi==2026.11.20
@@ -364,7 +364,7 @@ pyparsing==3.3.4
 python-dateutil==4.0.0
 python-multipart==0.0.37
 pytz==2026.6
-regex==2026.12.31
+regex==2026.12.32
 reportlab==5.2.0
 requests==2.34.2
 rich==14.3.4
@@ -380,7 +380,7 @@ sounddevice==0.5.6
 spandrel==0.4.2
 spandrel_extra_arches==0.2.0
 starlette==0.50.0
-svglib==2.6.0
+svglib==2.6.1
 sympy==1.14.0
 tabulate==0.10.0
 termcolor==3.4.0
@@ -397,7 +397,7 @@ trampoline==0.1.2
 transformers==4.57.6
 triton==3.8.0
 truststore==0.10.5
-typer==0.30.3
+typer==0.33.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
