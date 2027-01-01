@@ -1,4 +1,4 @@
-# Checked: 2026-12
+# Checked: 2027-01
 adduser=3.118ubuntu5
 apt=2.4.15ubuntu0.1
 base-files=12ubuntu4.7
@@ -356,7 +356,7 @@ platformdirs==4.16.0
 portalocker==4.5.0
 protobuf==7.37.1
 psutil==7.2.2
-pycparser==3.12
+pycparser==3.13
 pydantic==2.10.6
 pydantic_core==2.27.2
 pydub==0.25.1
@@ -397,13 +397,13 @@ trampoline==0.1.2
 transformers==4.57.6
 triton==3.8.0
 truststore==0.10.5
-typer==0.33.0
+typer==0.35.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.1
 uvicorn==0.58.0
-wcwidth==0.9.6
+wcwidth==0.9.7
 webencodings==0.6.1
 websockets==12.0
 yacs==0.1.8
