@@ -85,7 +85,7 @@ I built this container for my own Unraid server and the way I use it, then share
 
 ## Known security issues
 
-I want to be upfront about this: the WebUI in this container depends on software with known vulnerabilities that I cannot fully fix. Everything I know of is listed here. The newest check was on 2026-10-29.
+I want to be upfront about this: the WebUI in this container depends on software with known vulnerabilities that I cannot fully fix. Everything I know of is listed here. The newest check was on 2027-01-01.
 
 ### The main problem: Forge Neo is built on Gradio 4
 
@@ -100,7 +100,7 @@ Forge Neo 2.31 pins **Gradio 4.40.0**, the web framework that draws the whole UI
 - **HTTPS is on by default**, so your password and images are encrypted as they cross your network. This is this container's own feature, not part of Forge Neo. On first start the container creates its own certificate (a *self-signed* certificate: one it vouches for itself, rather than a public authority). Your browser warns about it once; you can confirm it is genuine by comparing a fingerprint from the log. You can also supply your own certificate. See [HTTPS / TLS](#https--tls).
 - **The container runs with a read-only filesystem, no root, and dropped privileges** (see [Security Hardening](#security-hardening-defaults)).
 - **Installing extensions from the WebUI is ON by default**, for convenience. Anyone who can log in can install an extension, and extensions run their own code inside the container. See [Extensions](#extension-management-is-on-by-default) for how to turn it off.
-- **The build still scans every image** with Trivy and refuses to publish on new high or critical findings. The Gradio vulnerabilities below are accepted one by one in [`.trivyignore`](.trivyignore), each with its reason. Every entry expires on 2027-01-31, which forces a fresh review.
+- **The build still scans every image** with Trivy and refuses to publish on new high or critical findings. The Gradio vulnerabilities below are accepted one by one in [`.trivyignore`](.trivyignore), each with its reason. Every entry expires on 2027-01-31, which forces a fresh review. The scan only stops on issues that have a fix available; known issues without one are listed [further down](#other-packages-flagged-by-the-image-scan).
 
 ### Remaining Gradio 4.44.1 vulnerabilities
 
@@ -148,18 +148,27 @@ The build scans the finished image with [Trivy](https://trivy.dev/). Besides Gra
 | setuptools | 78.1.0 | 81.0.0 | 3 issues (in setuptools and two helpers it bundles) that only matter while packages are being installed. 81.0.0 is the newest release that still includes `pkg_resources`, which a Forge Neo built-in preprocessor needs. |
 | diffusers | 0.37.1 | 0.38.0 | 2 issues where a downloaded model could run its own code even when that is supposed to be blocked. |
 
-**Accepted (11)** because the fix needs a major new version that Forge Neo does not support, or because no fixed release exists yet:
+**Accepted (12)** because the fix needs a major new version that Forge Neo does not support, or because no fixed release exists yet:
 
 | Package | ID | What it means | Does it affect this container? |
 |---|---|---|---|
 | transformers 4.57.6 | [CVE-2026-4372](https://osv.dev/vulnerability/CVE-2026-4372), [CVE-2026-5241](https://osv.dev/vulnerability/CVE-2026-5241) | Loading a model from Hugging Face that ships its own code could run that code, even with the safety switch off. Fixed only in transformers 5.x. | **Low.** Forge Neo loads model files you put in `/data`; it does not normally download models with custom code. Only add models from sources you trust. |
 | transformers 4.57.6 | [CVE-2026-9856](https://osv.dev/vulnerability/CVE-2026-9856) | Saving a model with a crafted template name can write files outside the intended folder. | **Low.** Forge Neo does not save models through this function in normal use. |
+| transformers 4.57.6 | [CVE-2026-145808](https://osv.dev/vulnerability/CVE-2026-145808) | The optional `transformers serve` model server can be made to load any model. That can use up memory or, if remote code is allowed, run that model's code. Fixed only in transformers 5.25.0. Published in December 2026, after the first scan. | **Not by default.** Neither Forge Neo nor this container starts that server, and it refuses to start without the `openai` package, which is not in the image. An extension could change that. |
 | protobuf 4.25.9 | [CVE-2026-0994](https://osv.dev/vulnerability/CVE-2026-0994) | A crafted data file can crash the reader with deep nesting. Fixed only in protobuf 5.x/6.x. | **Low.** Only when a crafted file is loaded, for example through an untrusted model or extension. A crash is restarted automatically. |
 | starlette 0.50.0 | [CVE-2026-48818](https://osv.dev/vulnerability/CVE-2026-48818) | On Windows, a crafted path can make the server reach out to another machine. | **No.** Windows only. |
 | starlette 0.50.0 | [CVE-2026-54283](https://osv.dev/vulnerability/CVE-2026-54283) | Size limits are skipped for one kind of form, so a huge form can tie up memory. Fixed only in starlette 1.x, which needs a newer FastAPI than Forge Neo and Gradio 4 support. | **Yes, possibly.** The login form is that kind of form, so someone who can reach the WebUI could try it before logging in. A DoS, not a break-in. Keeping it off the internet lowers this a lot. |
 | msgpack 1.1.2, urllib3 2.7.0, setuptools 70.3.0 (bundled inside pip) | [CVE-2026-114613](https://osv.dev/vulnerability/CVE-2026-114613), [GHSA-6v7p-g79w-8964](https://osv.dev/vulnerability/GHSA-6v7p-g79w-8964), [CVE-2026-97687](https://osv.dev/vulnerability/CVE-2026-97687), [CVE-2026-97689](https://osv.dev/vulnerability/CVE-2026-97689), [CVE-2025-47273](https://osv.dev/vulnerability/CVE-2025-47273) | Memory and crash issues, a proxy setting override, and a path issue in old copies that pip carries inside itself. pip 26.2.2 is the newest pip, so there is no update yet. | **Low.** These copies only run while pip installs packages for an extension. The WebUI's own urllib3 and setuptools are already the fixed versions (the build checks this). |
 
 Each accepted item is listed in [`.trivyignore`](.trivyignore) with its reason and the same 2027-01-31 expiry.
+
+**Not caught by the scan (4).** The build only stops on issues that have a fixed release to upgrade to. These four are rated high or critical and have no fixed release that this image can use, so the scan passes over them. They are not in `.trivyignore`; they are listed here so you know about them. Found on 2027-01-01 by checking every Python package in the image against [OSV](https://osv.dev/).
+
+| Package | ID | Severity | What it means | Does it affect this container? |
+|---|---|---|---|---|
+| orjson 3.13.0 | [CVE-2026-120506](https://osv.dev/vulnerability/CVE-2026-120506), [CVE-2026-111186](https://osv.dev/vulnerability/CVE-2026-111186) | Critical, High | orjson turns data into JSON text. With specially shaped lists it can write past the end of its memory buffer. That can crash the WebUI, leak data from an earlier request, or in the worst case run code. 3.13.0 is the newest orjson, so there is no update yet. | **Possibly.** Gradio uses orjson to send most of its responses to the browser, and almost all of those need a login first. I have not tested whether an attack works here. Keep the WebUI off the internet and give logins only to people you trust. |
+| orjson 3.13.0 | [CVE-2026-111182](https://osv.dev/vulnerability/CVE-2026-111182) | High | When orjson reads JSON, two specially crafted field names can be mixed up, so a value ends up in the wrong field. No update yet. | **Unlikely.** Gradio reads incoming requests with a different JSON library. It only uses orjson to read JSON that the WebUI produced itself. An extension could use it differently. |
+| transformers 4.57.6 | [CVE-2026-80047](https://osv.dev/vulnerability/CVE-2026-80047) | High | A model repository's custom generation script is saved to disk before you are asked whether to trust it. It is not run at that point. No fix for transformers 4.x. | **Low.** Forge Neo does not use this feature. |
 
 ### Forge Neo issues (not Gradio)
 

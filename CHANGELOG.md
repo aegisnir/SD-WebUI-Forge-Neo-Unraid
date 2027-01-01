@@ -7,6 +7,10 @@ I am keeping this intentionally lightweight. This is a personal, AI-assisted hob
 
 ## [Unreleased]
 
+### Security
+- **Accepted CVE-2026-145808 (transformers 4.57.6) until 2027-01-31.**  The image scan began failing on it on 2026-12-22, which stopped both `:dev` and `:latest` from publishing.  The flaw is in the optional `transformers serve` model server, which nothing in this image starts and which cannot start without a package the image does not include.  Forge Neo still pins transformers 4.57.6, so there is no safe upgrade.
+- **README lists four more known issues** (three in orjson 3.13.0, one in transformers) that have no fixed release, so the scan does not stop on them.
+
 ### Changed
 - Removed this repository's `template.xml`.  The only Unraid template is now the one Community Applications uses, in `aegisnir/unraid-templates`.  `scripts/security-check.sh` checks that copy.
 
