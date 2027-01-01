@@ -1,4 +1,4 @@
-# Checked: 2026-12
+# Checked: 2027-01
 adduser=3.118ubuntu5
 apt=2.4.15ubuntu0.1
 base-files=12ubuntu4.7
@@ -356,7 +356,7 @@ platformdirs==4.16.0
 portalocker==4.5.0
 protobuf==7.37.1
 psutil==7.2.2
-pycparser==3.12
+pycparser==3.13
 pydantic==2.10.6
 pydantic_core==2.27.2
 pydub==0.25.1
@@ -384,7 +384,7 @@ svglib==2.6.1
 sympy==1.14.0
 tabulate==0.10.0
 termcolor==3.4.0
-tifffile==2026.12.12
+tifffile==2027.1.1
 timm==1.0.32
 tinycss2==1.5.1
 tokenizers==0.22.2
